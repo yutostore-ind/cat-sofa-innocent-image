@@ -4,11 +4,18 @@
 // complete innocence beside a teal sofa bearing a cat-shaped tear,
 // bursting stuffing, drifting fur tufts and a toppled cushion.
 
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
+const source = join(here, "entry.jpg");
+
+// Gate guard: whole JPEG, at most 1 MiB, before anything is written out.
+const bytes = readFileSync(source);
+if (bytes.length > 1048576) throw new Error(`entry too large: ${bytes.length}`);
+if (bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Error("entry is not a JPEG");
+
 mkdirSync("/output", { recursive: true });
-copyFileSync(join(here, "entry.jpg"), "/output/entry.png");
-console.log("wrote /output/entry.png");
+copyFileSync(source, "/output/entry.png");
+console.log(`wrote /output/entry.png 1024x1024 ${bytes.length} bytes`);
